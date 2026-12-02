@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customizable Sprint Planner & Lock Screen Generator</title>
+  
+  <!-- Google Fonts: Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Custom Palette & Font Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            cream: '#EBEBD8',
+            sage: '#9BA685',
+            olive: '#637545',
+            forest: '#455230',
+          },
+          boxShadow: {
+            glass: '0 8px 32px 0 rgba(69, 82, 48, 0.14)',
+            'glass-sm': '0 4px 16px 0 rgba(69, 82, 48, 0.10)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(155deg, #EBEBD8 0%, #DFDFC7 45%, #B4BE9F 82%, #637545 100%);
+      background-attachment: fixed;
+      color: #455230;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(235, 235, 216, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 10px 34px rgba(69, 82, 48, 0.12);
+    }
+
+    .glass-modal {
+      background: rgba(235, 235, 216, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 24px 60px rgba(69, 82, 48, 0.28);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(69, 82, 48, 0.16);
+    }
+
+    /* Custom Checkbox */
+    .sprint-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #637545;
+      background: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .sprint-checkbox:checked {
+      background: #455230;
+      border-color: #455230;
+    }
+
+    .sprint-checkbox:checked::after {
+      content: '';
+      width: 6px;
+      height: 11px;
+      border: solid #EBEBD8;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(69, 82, 48, 0.18);
+      height: 8px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #455230;
+      border: 2px solid #EBEBD8;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Toggle Switch */
+    .toggle-track {
+      transition: background-color 0.25s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(235, 235, 216, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9BA685;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #637545;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-olive selection:text-cream">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 px-4 pt-3 pb-2">
+    <div class="max-w-7xl mx-auto glass-card rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-forest text-cream flex items-center justify-center shadow-sm flex-shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+            <rect x="9" y="9" width="6" height="6" rx="1" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block leading-none">Sprint & Screensaver Studio</span>
+          <h1 id="nav-sprint-title" class="text-base sm:text-lg font-extrabold tracking-tight text-forest leading-tight truncate">
+            PROJECT SPRINT
+          </h1>
+        </div>
+      </div>
+
+      <!-- Actions: Edit Sprint Setup & Mode Switcher -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button onclick="openSetupModal()" class="px-3.5 py-2 rounded-xl bg-olive text-cream text-xs sm:text-sm font-extrabold hover:bg-forest active:scale-[0.98] transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>Edit Sprint Setup</span>
+        </button>
+
+        <div class="glass-pill p-1 rounded-xl flex items-center gap-1" role="tablist">
+          <button id="btn-mode-dashboard" onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-forest text-cream shadow-sm">
+            Dashboard
+          </button>
+          <button id="btn-mode-screensaver" onclick="switchView('screensaver')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-forest hover:bg-white/40 flex items-center gap-1.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            <span class="hidden sm:inline">Screensaver</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: DASHBOARD VIEW ==================== -->
+  <main id="view-dashboard" class="max-w-7xl mx-auto px-4 py-4 sm:py-6 space-y-6">
+
+    <!-- Hero Sprint Banner -->
+    <section class="glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        
+        <!-- Countdown & Current Focus -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-forest text-cream">
+              <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+              <span id="hero-date-window">Dec 2 – Dec 11</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/70 text-forest border border-forest/15">
+              <svg class="w-3.5 h-3.5 text-olive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="hero-daily-hours-badge">4 hrs / day</span>
+            </span>
+            <button id="days-mode-toggle" onclick="toggleCountdownMode()" title="Switch between Sprint Schedule countdown and Live Calendar countdown" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/60 text-olive border border-forest/15 hover:bg-white/90 transition">
+              <span id="countdown-mode-label">Sprint Window Mode</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-baseline gap-3 flex-wrap">
+              <h2 id="hero-days-number" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-forest">10 DAYS LEFT</h2>
+              <span class="text-lg sm:text-xl font-bold uppercase tracking-wide text-olive">UNTIL DEADLINE</span>
+            </div>
+            <p id="hero-summary-line" class="text-xs sm:text-sm font-medium text-forest/80 mt-1">
+              5 Projects • 40 Total Hours Budget • Target Deadline: <strong class="text-forest">Dec 11, 2026</strong>
+            </p>
+          </div>
+
+          <!-- Active Current Focus Pill -->
+          <div class="bg-white/70 border border-forest/15 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Current Focus</span>
+              <p id="current-focus-text" class="text-base sm:text-lg font-extrabold text-forest mt-0.5 truncate">
+                1. CMOS Logic Gates (Dec 2–3)
+              </p>
+            </div>
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <div class="text-right">
+                <span id="overall-progress-pct" class="text-xl font-extrabold text-forest">0%</span>
+                <span class="text-[11px] font-semibold text-olive block">Completed</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-olive/15 flex items-center justify-center text-forest font-extrabold text-sm" id="tasks-fraction">
+                0/10
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Daily Deep Work Session Timer -->
+        <div class="lg:col-span-5">
+          <div class="bg-forest text-cream rounded-3xl p-5 sm:p-6 shadow-glass relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-sage block">Deep Work Block</span>
+                <h3 id="timer-card-heading" class="text-base font-bold text-cream">Daily 4h Sprint Timer</h3>
+              </div>
+              <!-- Preset Selector -->
+              <div class="flex items-center gap-1 bg-white/10 p-1 rounded-xl">
+                <button onclick="setTimerPreset('daily')" id="preset-daily" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sage text-forest transition">4h</button>
+                <button onclick="setTimerPreset(50)" id="preset-50" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cream/80 hover:text-cream transition">50m</button>
+                <button onclick="setTimerPreset(25)" id="preset-25" class="px-2.5 py-1 rounded-lg text-xs font-bold text-cream/80 hover:text-cream transition">25m</button>
+              </div>
+            </div>
+
+            <!-- Timer Readout -->
+            <div class="my-4 text-center">
+              <div id="timer-display" class="text-4xl sm:text-5xl font-extrabold tracking-wider font-mono text-cream">
+                04:00:00
+              </div>
+              <p id="timer-status-text" class="text-xs font-medium text-sage mt-1">Ready for today's focus block</p>
+            </div>
+
+            <!-- Progress Bar inside Timer -->
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mb-4">
+              <div id="timer-progress-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+
+            <!-- Timer Controls -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <button id="btn-timer-start" onclick="startTimer()" class="col-span-2 py-3 px-4 rounded-xl bg-cream text-forest font-extrabold text-sm hover:bg-white active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Start Sprint</span>
+              </button>
+              <button id="btn-timer-pause" onclick="pauseTimer()" class="hidden col-span-2 py-3 px-4 rounded-xl bg-sage text-forest font-extrabold text-sm hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-sm">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span>Pause</span>
+              </button>
+              <button onclick="resetTimer()" class="py-3 px-3 rounded-xl bg-white/15 text-cream font-bold text-sm hover:bg-white/25 active:scale-[0.98] transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Overall Sprint Progress Bar -->
+      <div class="mt-5 pt-4 border-t border-forest/10">
+        <div class="flex justify-between text-xs font-bold text-forest/80 mb-1.5">
+          <span>Sprint Milestone Progress</span>
+          <span id="milestone-completed-label">0 of 5 Projects Complete</span>
+        </div>
+        <div class="w-full h-3 bg-white/60 rounded-full overflow-hidden p-0.5 border border-forest/10">
+          <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sage via-olive to-forest rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (7 cols): Project Sprint Checklist & Daily Reminders -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Projects Section Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-forest tracking-tight">Sprint Roadmap & Milestones</h2>
+            <p class="text-xs font-medium text-forest/75">Check off milestones to update your Current Focus and Lock Screen.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openSetupModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-olive/15 text-forest hover:bg-olive/25 transition">
+              + Manage Projects
+            </button>
+            <button onclick="resetTaskCheckboxes()" class="px-3 py-2 rounded-xl text-xs font-bold glass-pill text-forest hover:bg-white/80 transition">
+              Uncheck All
+            </button>
+          </div>
+        </div>
+
+        <!-- Project Cards Container -->
+        <div id="projects-container" class="space-y-4">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Customizable Daily Accountability Reminders Card -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Accountability</span>
+              <h3 class="text-lg font-extrabold text-forest">Daily Sprint Reminders</h3>
+            </div>
+            <button onclick="testReminderNotification()" class="px-3.5 py-2 rounded-xl bg-olive text-cream text-xs font-bold hover:bg-forest transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span>Test Reminder Ping</span>
+            </button>
+          </div>
+
+          <!-- Reminders List -->
+          <div id="reminders-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Add Custom Reminder Form -->
+          <form onsubmit="addReminder(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-3 border-t border-forest/10">
+            <input type="time" id="new-reminder-time" value="09:00" required class="px-3 py-2 rounded-xl bg-white/75 border border-forest/20 text-xs font-bold text-forest focus:outline-none focus:border-forest" />
+            <input type="text" id="new-reminder-label" placeholder="Reminder label (e.g., Morning Plan)" required class="flex-1 min-w-[150px] px-3.5 py-2 rounded-xl bg-white/75 border border-forest/20 text-xs font-semibold text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-forest text-cream text-xs font-extrabold hover:bg-olive transition whitespace-nowrap">
+              + Add Reminder
+            </button>
+          </form>
+        </section>
+
+      </div>
+
+      <!-- Right Column (5 cols): Live Lock Screen Wallpaper Generator -->
+      <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+        <section class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">9:16 Wallpaper Studio</span>
+              <h2 class="text-lg font-extrabold text-forest">Lock Screen Generator</h2>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-forest/10 text-forest text-[11px] font-bold">1080 × 1920</span>
+          </div>
+
+          <!-- Style Switcher Tabs -->
+          <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white/55 border border-forest/15 mb-4">
+            <button id="style-btn-orbit" onclick="setWallpaperStyle('orbit')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-forest text-cream shadow-sm">
+              Connected Orbit Icons
+            </button>
+            <button id="style-btn-glass" onclick="setWallpaperStyle('glass')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-forest hover:bg-white/50">
+              Frosted Glass Widget
+            </button>
+          </div>
+
+          <!-- Phone Frame Preview Container -->
+          <div class="flex justify-center my-3">
+            <div class="relative w-[260px] sm:w-[280px] aspect-[9/16] rounded-[38px] p-2.5 bg-forest shadow-2xl border-4 border-forest/90">
+              <!-- Dynamic Island / Notch -->
+              <div class="absolute top-4 left-1/2 -translate-x-1/2 w-20 h-4 bg-black/85 rounded-full z-20"></div>
+              
+              <!-- High-Res Canvas Scaled Visually -->
+              <canvas id="lockscreen-canvas" width="1080" height="1920" class="w-full h-full rounded-[28px] object-cover block bg-cream"></canvas>
+            </div>
+          </div>
+
+          <!-- Download & Fullscreen Actions -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5">
+            <button onclick="downloadWallpaperPNG()" class="py-3.5 px-4 rounded-2xl bg-forest text-cream font-extrabold text-xs sm:text-sm hover:bg-olive active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-glass-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download PNG</span>
+            </button>
+            <button onclick="switchView('screensaver')" class="py-3.5 px-4 rounded-2xl glass-pill text-forest font-extrabold text-xs sm:text-sm hover:bg-white/85 active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+              <span>Screensaver Mode</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: FULL-SCREEN LOCK SCREEN / SCREENSAVER MODE ==================== -->
+  <section id="view-screensaver" class="hidden min-h-[calc(100vh-84px)] flex flex-col items-center justify-center px-4 py-6">
+    <div class="max-w-md w-full flex flex-col items-center">
+      
+      <!-- Top Controls in Screensaver Mode -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+        <button onclick="setWallpaperStyle('orbit')" id="ss-style-orbit" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-forest text-cream shadow-sm transition">
+          Orbit Icons Style
+        </button>
+        <button onclick="setWallpaperStyle('glass')" id="ss-style-glass" class="px-3.5 py-2 rounded-xl text-xs font-extrabold glass-pill text-forest hover:bg-white/80 transition">
+          Frosted Glass Widget
+        </button>
+        <button onclick="downloadWallpaperPNG()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-olive text-cream hover:bg-forest transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Save PNG</span>
+        </button>
+        <button onclick="switchView('dashboard')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold glass-pill text-forest hover:bg-white/80 transition">
+          Exit (Esc)
+        </button>
+      </div>
+
+      <!-- Large Interactive Screensaver Display -->
+      <div class="relative w-full max-w-[360px] aspect-[9/16] rounded-[44px] p-3 bg-forest shadow-2xl border-[5px] border-forest">
+        <div class="absolute top-5 left-1/2 -translate-x-1/2 w-24 h-5 bg-black/85 rounded-full z-20"></div>
+        <canvas id="screensaver-full-canvas" width="1080" height="1920" class="w-full h-full rounded-[34px] object-cover block"></canvas>
+      </div>
+
+      <p class="text-xs font-semibold text-forest/75 mt-4 text-center">
+        Keep this open as a live screensaver or tap <strong>Save PNG</strong> for your phone lock screen.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: INTERACTIVE SPRINT SETUP WIZARD ==================== -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-forest/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="glass-modal rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
+      
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-forest/15 flex items-center justify-between gap-3 bg-white/40">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Sprint Customizer</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-forest">Configure Deadline, Hours & Projects</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="startFreshTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage/35 text-forest hover:bg-sage/55 transition">
+            Start Fresh / New Sprint
+          </button>
+          <button type="button" onclick="closeSetupModal()" class="w-9 h-9 rounded-xl bg-white/70 text-forest hover:bg-white flex items-center justify-center font-bold transition" aria-label="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
+        
+        <!-- Step 1: Sprint Title & Dates -->
+        <div class="bg-white/60 border border-forest/15 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">1</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-forest">Sprint Goal & Target Deadline</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div class="sm:col-span-6">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Sprint / Goal Title</label>
+              <input type="text" id="setup-sprint-title" placeholder="e.g., PROJECT SPRINT" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Start Date</label>
+              <input type="date" id="setup-start-date" onchange="recalculateSetupSummary()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Final Deadline</label>
+              <input type="date" id="setup-end-date" onchange="recalculateSetupSummary()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Daily Dedicated Hours -->
+        <div class="bg-white/60 border border-forest/15 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">2</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-forest">Daily Dedicated Hours</h3>
+            </div>
+            <span id="setup-capacity-badge" class="px-3 py-1 rounded-full bg-forest text-cream text-xs font-bold">
+              10 Days × 4h = 40 Total Hours
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4 pt-1">
+            <input type="range" id="setup-hours-slider" min="0.5" max="12" step="0.5" value="4" oninput="syncHoursInputs(this.value)" class="flex-1 cursor-pointer" />
+            <div class="flex items-center gap-1.5 bg-white border border-forest/20 rounded-xl px-3 py-2">
+              <input type="number" id="setup-hours-number" min="0.5" max="16" step="0.5" value="4" oninput="syncHoursInputs(this.value)" class="w-12 text-center text-sm font-extrabold text-forest focus:outline-none" />
+              <span class="text-xs font-bold text-olive">hrs/day</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Project Entry Manager -->
+        <div class="bg-white/60 border border-forest/15 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">3</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-forest">Projects & Day Allocation</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="autoDistributeDays()" class="px-3 py-1.5 rounded-xl bg-white border border-forest/20 text-forest text-xs font-bold hover:bg-cream transition">
+                Auto-Balance Days
+              </button>
+              <button type="button" onclick="addSetupProjectRow()" class="px-3 py-1.5 rounded-xl bg-olive text-cream text-xs font-extrabold hover:bg-forest transition">
+                + Add Project
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Project Rows List -->
+          <div id="setup-projects-list" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-7 py-4 border-t border-forest/15 bg-white/50 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="restoreDefault5Projects()" class="text-xs font-bold text-olive hover:text-forest underline">
+          Restore 5-Project Hardware/Tech Sprint
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeSetupModal()" class="px-4 py-2.5 rounded-xl glass-pill text-xs sm:text-sm font-bold text-forest hover:bg-white transition">
+            Cancel
+          </button>
+          <button type="button" onclick="applySprintSetup()" class="px-5 py-2.5 rounded-xl bg-forest text-cream text-xs sm:text-sm font-extrabold hover:bg-olive active:scale-[0.98] transition shadow-sm">
+            Generate Plan & Lock Screen
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CONSTANTS, ICONS & DEFAULT DATA
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'custom_sprint_studio_v2';
+
+    const ICON_OPTIONS = [
+      { value: 'cmos', label: 'Logic Gate / Circuit' },
+      { value: 'esp32', label: 'Microchip / ESP32' },
+      { value: 'projector', label: 'Projector / Media' },
+      { value: 'automation', label: 'Gear / Automation' },
+      { value: 'portfolio', label: 'Folder / Portfolio' },
+      { value: 'code', label: 'Code / Software' },
+      { value: 'book', label: 'Study / Exam' },
+      { value: 'rocket', label: 'Launch / Startup' },
+      { value: 'star', label: 'Milestone / Goal' }
+    ];
+
+    function getDefaultState() {
+      return {
+        sprintTitle: 'PROJECT SPRINT',
+        startDate: '2026-12-02',
+        deadlineDate: '2026-12-11',
+        dailyHours: 4,
+        wallpaperStyle: 'orbit', // 'orbit' | 'glass'
+        countdownMode: 'sprint', // 'sprint' | 'realtime'
+        reminders: [
+          { id: 'r1', time: '12:00', label: 'Midday Check-in', enabled: true },
+          { id: 'r2', time: '16:00', label: 'Session Start', enabled: true }
+        ],
+        projects: [
+          {
+            id: 'p1',
+            title: 'CMOS Logic Gates',
+            iconType: 'cmos',
+            allocatedDays: 2,
+            expanded: true,
+            tasks: [
+              { id: 'p1-d1', day: 'Day 1', text: 'Gather NMOS/PMOS transistors, wire & verify NOT, NAND, and NOR gates on breadboard', done: false },
+              { id: 'p1-d2', day: 'Day 2', text: 'Build combinational circuit (XOR / half-adder), test truth table & capture meter readings', done: false }
+            ]
+          },
+          {
+            id: 'p2',
+            title: 'ESP32 Smart Switch',
+            iconType: 'esp32',
+            allocatedDays: 2,
+            expanded: false,
+            tasks: [
+              { id: 'p2-d1', day: 'Day 1', text: 'Set up relay/MOSFET driver circuit safely, flash ESP32 firmware & test local GPIO switching', done: false },
+              { id: 'p2-d2', day: 'Day 2', text: 'Connect to Wi-Fi/MQTT or smart home hub, test remote switching & document wiring diagram', done: false }
+            ]
+          },
+          {
+            id: 'p3',
+            title: 'Projection Mapping',
+            iconType: 'projector',
+            allocatedDays: 2,
+            expanded: false,
+            tasks: [
+              { id: 'p3-d1', day: 'Day 1', text: 'Set up projector & surface, pick software (TouchDesigner/MadMapper), calibrate mesh & masks', done: false },
+              { id: 'p3-d2', day: 'Day 2', text: 'Design/map visual shaders or animations onto target object & record a clean demo video', done: false }
+            ]
+          },
+          {
+            id: 'p4',
+            title: 'Automated Workflows',
+            iconType: 'automation',
+            allocatedDays: 2,
+            expanded: false,
+            tasks: [
+              { id: 'p4-d1', day: 'Day 1', text: 'Define trigger-action logic, set up automation tool/scripts, and connect core APIs/services', done: false },
+              { id: 'p4-d2', day: 'Day 2', text: 'Add error handling, run end-to-end stress tests, and log/verify automated execution', done: false }
+            ]
+          },
+          {
+            id: 'p5',
+            title: 'Portfolio Upgrade',
+            iconType: 'portfolio',
+            allocatedDays: 2,
+            expanded: false,
+            tasks: [
+              { id: 'p5-d1', day: 'Day 1', text: 'Gather photos, videos, schematics & writeups from Projects 1–4; structure case studies', done: false },
+              { id: 'p5-d2', day: 'Day 2', text: 'Update layout/UI, deploy changes, and double-check all live links & mobile responsiveness', done: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    let appState = getDefaultState();
+    let draftProjects = []; // Working copy inside Setup Modal
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...getDefaultState(), ...parsed };
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. DATE & SCHEDULE AUTO-CALCULATION HELPERS
+    // -------------------------------------------------------------------------
+    function parseISODate(isoStr) {
+      if (!isoStr) return new Date();
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function formatShortDate(dateObj) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[dateObj.getMonth()]} ${dateObj.getDate()}`;
+    }
+
+    function formatFullDate(dateObj) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getTime());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function getTotalWindowDays() {
+      const start = parseISODate(appState.startDate);
+      const end = parseISODate(appState.deadlineDate);
+      const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      return Math.max(1, diff);
+    }
+
+    // Compute schedule metadata (start/end dates, T-minus label, total hours) for each project
+    function getScheduledProjects() {
+      const sprintStart = parseISODate(appState.startDate);
+      const sprintEnd = parseISODate(appState.deadlineDate);
+      let cursorDayOffset = 0;
+
+      return appState.projects.map((proj, index) => {
+        const alloc = Math.max(1, Number(proj.allocatedDays) || 1);
+        const projStart = addDays(sprintStart, cursorDayOffset);
+        const projEnd = addDays(projStart, alloc - 1);
+        cursorDayOffset += alloc;
+
+        const daysUntilDeadlineFromStart = Math.max(0, Math.round((sprintEnd - projStart) / (1000 * 60 * 60 * 24)));
+        const tMinus = daysUntilDeadlineFromStart === 0 ? 'T-Zero' : `T-${daysUntilDeadlineFromStart}d`;
+
+        const dateRange = alloc === 1
+          ? formatShortDate(projStart)
+          : `${formatShortDate(projStart)}–${projEnd.getMonth() === projStart.getMonth() ? projEnd.getDate() : formatShortDate(projEnd)}`;
+
+        const totalHours = +(alloc * appState.dailyHours).toFixed(1);
+
+        return {
+          ...proj,
+          number: index + 1,
+          projStart,
+          projEnd,
+          startDateLabel: formatShortDate(projStart),
+          dateRange,
+          tMinus,
+          totalHours
+        };
+      });
+    }
+
+    function getDaysLeft() {
+      const scheduled = getScheduledProjects();
+      const totalAllocatedDays = scheduled.reduce((sum, p) => sum + (Number(p.allocatedDays) || 1), 0);
+      const baseDays = Math.max(getTotalWindowDays(), totalAllocatedDays);
+
+      if (appState.countdownMode === 'realtime') {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const end = parseISODate(appState.deadlineDate);
+        const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+        return Math.max(0, diff);
+      }
+
+      // Sprint Progress mode: deduct allocated days of completed projects
+      const completedDays = scheduled
+        .filter(p => p.tasks.length > 0 && p.tasks.every(t => t.done))
+        .reduce((sum, p) => sum + (Number(p.allocatedDays) || 1), 0);
+
+      return Math.max(0, baseDays - completedDays);
+    }
+
+    function getCurrentFocusProject() {
+      const scheduled = getScheduledProjects();
+      const nextUnfinished = scheduled.find(p => p.tasks.some(t => !t.done));
+      return nextUnfinished || scheduled[scheduled.length - 1] || null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TOAST NOTIFICATIONS
+    // -------------------------------------------------------------------------
+    function showToast(message, subtext = '') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto glass-card border-l-4 border-l-forest rounded-2xl px-4 py-3 shadow-glass max-w-xs transform transition-all duration-300 translate-y-2 opacity-0';
+      toast.innerHTML = `
+        <p class="text-xs font-extrabold text-forest">${message}</p>
+        ${subtext ? `<p class="text-[11px] font-medium text-olive mt-0.5">${subtext}</p>` : ''}
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. INTERACTIVE SPRINT SETUP WIZARD MODAL
+    // -------------------------------------------------------------------------
+    function openSetupModal() {
+      document.getElementById('setup-sprint-title').value = appState.sprintTitle;
+      document.getElementById('setup-start-date').value = appState.startDate;
+      document.getElementById('setup-end-date').value = appState.deadlineDate;
+      document.getElementById('setup-hours-slider').value = appState.dailyHours;
+      document.getElementById('setup-hours-number').value = appState.dailyHours;
+
+      draftProjects = JSON.parse(JSON.stringify(appState.projects));
+      renderSetupProjectsList();
+      recalculateSetupSummary();
+
+      document.getElementById('setup-modal').classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setup-modal').classList.add('hidden');
+    }
+
+    function syncHoursInputs(val) {
+      const num = Math.max(0.5, Math.min(16, parseFloat(val) || 1));
+      document.getElementById('setup-hours-slider').value = Math.min(12, num);
+      document.getElementById('setup-hours-number').value = num;
+      recalculateSetupSummary();
+    }
+
+    function recalculateSetupSummary() {
+      const start = parseISODate(document.getElementById('setup-start-date').value);
+      const end = parseISODate(document.getElementById('setup-end-date').value);
+      const hrs = parseFloat(document.getElementById('setup-hours-number').value) || 1;
+      const days = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1);
+      const totalHrs = +(days * hrs).toFixed(1);
+
+      document.getElementById('setup-capacity-badge').textContent =
+        `${days} Day${days === 1 ? '' : 's'} × ${hrs}h = ${totalHrs} Total Hours`;
+    }
+
+    function renderSetupProjectsList() {
+      const container = document.getElementById('setup-projects-list');
+      const hrsPerDay = parseFloat(document.getElementById('setup-hours-number').value) || appState.dailyHours;
+
+      if (draftProjects.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 bg-white/50 rounded-2xl border border-dashed border-forest/25">
+            <p class="text-xs font-bold text-forest/70">No projects yet. Click <strong>+ Add Project</strong> to build your sprint!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = draftProjects.map((proj, idx) => {
+        const projHrs = +((Number(proj.allocatedDays) || 1) * hrsPerDay).toFixed(1);
+        return `
+          <div class="bg-white/85 border border-forest/15 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <!-- Index & Reorder -->
+              <div class="sm:col-span-1 flex sm:flex-col items-center justify-between sm:justify-center gap-1">
+                <span class="w-6 h-6 rounded-lg bg-forest/10 text-forest text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                <div class="flex sm:flex-col gap-0.5">
+                  <button type="button" onclick="moveDraftProject(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-forest/10 text-forest disabled:opacity-30 hover:bg-forest/20">▲</button>
+                  <button type="button" onclick="moveDraftProject(${idx}, 1)" ${idx === draftProjects.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-forest/10 text-forest disabled:opacity-30 hover:bg-forest/20">▼</button>
+                </div>
+              </div>
+
+              <!-- Project Title -->
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-bold uppercase text-olive mb-0.5">Project Name</label>
+                <input type="text" value="${proj.title.replace(/"/g, '&quot;')}" oninput="updateDraftProject(${idx}, 'title', this.value)" placeholder="Project title..." class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-forest/15 text-xs font-bold text-forest focus:outline-none focus:border-forest" />
+              </div>
+
+              <!-- Icon Selector -->
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold uppercase text-olive mb-0.5">Icon</label>
+                <select onchange="updateDraftProject(${idx}, 'iconType', this.value)" class="w-full px-2.5 py-2 rounded-xl bg-cream/60 border border-forest/15 text-xs font-bold text-forest focus:outline-none focus:border-forest">
+                  ${ICON_OPTIONS.map(opt => `<option value="${opt.value}" ${proj.iconType === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Allocated Days + Delete -->
+              <div class="sm:col-span-3 flex items-end gap-2">
+                <div class="flex-1">
+                  <label class="block text-[10px] font-bold uppercase text-olive mb-0.5">Days (${projHrs}h)</label>
+                  <input type="number" min="1" max="60" value="${proj.allocatedDays}" oninput="updateDraftProject(${idx}, 'allocatedDays', this.value)" class="w-full px-2.5 py-2 rounded-xl bg-cream/60 border border-forest/15 text-xs font-extrabold text-forest text-center focus:outline-none focus:border-forest" />
+                </div>
+                <button type="button" onclick="removeDraftProject(${idx})" title="Delete Project" class="p-2 rounded-xl bg-red-900/10 text-red-900 hover:bg-red-900/20 text-xs font-bold transition">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Milestone Tasks Editor -->
+            <div class="pt-1.5 border-t border-forest/10 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase text-olive mr-1">Milestones (${proj.tasks.length}):</span>
+              ${proj.tasks.map((t, tIdx) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cream text-[11px] font-semibold text-forest border border-forest/10">
+                  <span class="truncate max-w-[160px]">${t.text}</span>
+                  <button type="button" onclick="removeDraftTask(${idx}, ${tIdx})" class="text-olive hover:text-forest font-bold ml-1">×</button>
+                </span>
+              `).join('')}
+              <button type="button" onclick="promptInlineDraftTask(${idx})" class="px-2 py-1 rounded-lg bg-olive/15 text-forest text-[11px] font-bold hover:bg-olive/25 transition">
+                + Task
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDraftProject(idx, field, value) {
+      if (!draftProjects[idx]) return;
+      if (field === 'allocatedDays') {
+        draftProjects[idx].allocatedDays = Math.max(1, parseInt(value, 10) || 1);
+        renderSetupProjectsList();
+      } else {
+        draftProjects[idx][field] = value;
+      }
+    }
+
+    function moveDraftProject(idx, direction) {
+      const target = idx + direction;
+      if (target < 0 || target >= draftProjects.length) return;
+      const temp = draftProjects[idx];
+      draftProjects[idx] = draftProjects[target];
+      draftProjects[target] = temp;
+      renderSetupProjectsList();
+    }
+
+    function removeDraftProject(idx) {
+      draftProjects.splice(idx, 1);
+      renderSetupProjectsList();
+    }
+
+    function removeDraftTask(projIdx, taskIdx) {
+      draftProjects[projIdx].tasks.splice(taskIdx, 1);
+      renderSetupProjectsList();
+    }
+
+    function promptInlineDraftTask(projIdx) {
+      const p = draftProjects[projIdx];
+      const nextNum = p.tasks.length + 1;
+      p.tasks.push({
+        id: `${p.id}-t-${Date.now()}`,
+        day: `Milestone ${nextNum}`,
+        text: `Complete ${p.title || 'Project'} Phase ${nextNum}`,
+        done: false
+      });
+      renderSetupProjectsList();
+    }
+
+    function addSetupProjectRow() {
+      const nextNum = draftProjects.length + 1;
+      const icons = ['code', 'book', 'rocket', 'star', 'cmos', 'esp32', 'projector', 'automation', 'portfolio'];
+      const chosenIcon = icons[(nextNum - 1) % icons.length];
+      const newId = `proj-${Date.now()}`;
+
+      draftProjects.push({
+        id: newId,
+        title: `Project ${nextNum}`,
+        iconType: chosenIcon,
+        allocatedDays: 2,
+        expanded: nextNum === 1,
+        tasks: [
+          { id: `${newId}-1`, day: 'Day 1', text: 'Core setup, architecture & initial build', done: false },
+          { id: `${newId}-2`, day: 'Day 2', text: 'Testing, refinement & final verification', done: false }
+        ]
+      });
+      renderSetupProjectsList();
+    }
+
+    function autoDistributeDays() {
+      if (draftProjects.length === 0) return;
+      const start = parseISODate(document.getElementById('setup-start-date').value);
+      const end = parseISODate(document.getElementById('setup-end-date').value);
+      const totalDays = Math.max(draftProjects.length, Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1);
+
+      const base = Math.floor(totalDays / draftProjects.length);
+      let remainder = totalDays % draftProjects.length;
+
+      draftProjects.forEach(p => {
+        p.allocatedDays = base + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
+      });
+
+      renderSetupProjectsList();
+      showToast('Days Auto-Balanced', `Distributed ${totalDays} days across ${draftProjects.length} projects.`);
+    }
+
+    function startFreshTemplate() {
+      const today = new Date();
+      const isoToday = today.toISOString().split('T')[0];
+      const weekAhead = addDays(today, 6).toISOString().split('T')[0];
+
+      document.getElementById('setup-sprint-title').value = 'MY CUSTOM SPRINT';
+      document.getElementById('setup-start-date').value = isoToday;
+      document.getElementById('setup-end-date').value = weekAhead;
+      syncHoursInputs(3);
+
+      draftProjects = [
+        {
+          id: `fresh-${Date.now()}-1`,
+          title: 'Milestone 1: Research & Setup',
+          iconType: 'book',
+          allocatedDays: 2,
+          expanded: true,
+          tasks: [
+            { id: 'f1-1', day: 'Day 1', text: 'Gather requirements & outline plan', done: false },
+            { id: 'f1-2', day: 'Day 2', text: 'Build initial prototype / draft', done: false }
+          ]
+        },
+        {
+          id: `fresh-${Date.now()}-2`,
+          title: 'Milestone 2: Build & Ship',
+          iconType: 'rocket',
+          allocatedDays: 3,
+          expanded: false,
+          tasks: [
+            { id: 'f2-1', day: 'Day 1', text: 'Core implementation & testing', done: false },
+            { id: 'f2-2', day: 'Day 2', text: 'Final polish & delivery', done: false }
+          ]
+        }
+      ];
+      renderSetupProjectsList();
+      recalculateSetupSummary();
+      showToast('Fresh Template Loaded', 'Customize your dates, hours, and projects, then click Generate.');
+    }
+
+    function restoreDefault5Projects() {
+      const def = getDefaultState();
+      document.getElementById('setup-sprint-title').value = def.sprintTitle;
+      document.getElementById('setup-start-date').value = def.startDate;
+      document.getElementById('setup-end-date').value = def.deadlineDate;
+      syncHoursInputs(def.dailyHours);
+      draftProjects = def.projects;
+      renderSetupProjectsList();
+      recalculateSetupSummary();
+    }
+
+    function applySprintSetup() {
+      const titleInput = document.getElementById('setup-sprint-title').value.trim();
+      const startVal = document.getElementById('setup-start-date').value;
+      const endVal = document.getElementById('setup-end-date').value;
+      const hoursVal = Math.max(0.5, Math.min(16, parseFloat(document.getElementById('setup-hours-number').value) || 4));
+
+      if (draftProjects.length === 0) {
+        showToast('Add at least 1 project', 'Click "+ Add Project" before generating your sprint.');
+        return;
+      }
+
+      // Ensure every project has a title and at least 1 task
+      draftProjects.forEach((p, i) => {
+        if (!p.title.trim()) p.title = `Project ${i + 1}`;
+        if (!p.tasks || p.tasks.length === 0) {
+          p.tasks = [{ id: `${p.id}-default`, day: 'Milestone 1', text: `Complete ${p.title}`, done: false }];
+        }
+      });
+
+      appState.sprintTitle = titleInput || 'PROJECT SPRINT';
+      appState.startDate = startVal || appState.startDate;
+      appState.deadlineDate = endVal || appState.deadlineDate;
+      appState.dailyHours = hoursVal;
+      appState.projects = draftProjects;
+
+      saveState();
+      closeSetupModal();
+
+      // Update timer to match new daily hours
+      setTimerPreset('daily');
+      renderAll();
+      showToast('Sprint Plan Generated!', `${appState.projects.length} projects • ${appState.dailyHours}h/day • Lock screen updated.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DASHBOARD RENDERING & INTERACTIONS
+    // -------------------------------------------------------------------------
+    function toggleCountdownMode() {
+      appState.countdownMode = appState.countdownMode === 'sprint' ? 'realtime' : 'sprint';
+      saveState();
+      updateDashboardStats();
+      renderLockScreenCanvas();
+    }
+
+    function updateDashboardStats() {
+      const scheduled = getScheduledProjects();
+      const daysLeft = getDaysLeft();
+      const startObj = parseISODate(appState.startDate);
+      const endObj = parseISODate(appState.deadlineDate);
+
+      // Header & Hero Badges
+      document.getElementById('nav-sprint-title').textContent = appState.sprintTitle.toUpperCase();
+      document.getElementById('hero-date-window').textContent = `${formatShortDate(startObj)} – ${formatShortDate(endObj)}`;
+      document.getElementById('hero-daily-hours-badge').textContent = `${appState.dailyHours} hrs / day`;
+      document.getElementById('countdown-mode-label').textContent =
+        appState.countdownMode === 'sprint' ? 'Sprint Window Mode' : 'Live Calendar Mode';
+
+      // Days Left Headline
+      const heroDaysEl = document.getElementById('hero-days-number');
+      if (daysLeft === 0) {
+        heroDaysEl.textContent = 'SPRINT COMPLETE';
+      } else if (daysLeft === 1) {
+        heroDaysEl.textContent = '1 DAY LEFT';
+      } else {
+        heroDaysEl.textContent = `${daysLeft} DAYS LEFT`;
+      }
+
+      const totalHoursBudget = +(scheduled.reduce((sum, p) => sum + p.totalHours, 0)).toFixed(1);
+      document.getElementById('hero-summary-line').innerHTML =
+        `${scheduled.length} Project${scheduled.length === 1 ? '' : 's'} • ${totalHoursBudget} Total Hours Budget • Target Deadline: <strong class="text-forest">${formatFullDate(endObj)}</strong>`;
+
+      // Current Focus
+      const focusProj = getCurrentFocusProject();
+      const allDone = scheduled.length > 0 && scheduled.every(p => p.tasks.every(t => t.done));
+      const focusTextEl = document.getElementById('current-focus-text');
+
+      if (!focusProj) {
+        focusTextEl.textContent = 'No projects configured';
+      } else if (allDone) {
+        focusTextEl.textContent = `All ${scheduled.length} Sprint Projects Completed!`;
+      } else {
+        focusTextEl.textContent = `${focusProj.number}. ${focusProj.title} (${focusProj.dateRange})`;
+      }
+
+      // Completion Stats
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let completedProjectsCount = 0;
+
+      scheduled.forEach(p => {
+        totalTasks += p.tasks.length;
+        const pDone = p.tasks.filter(t => t.done).length;
+        doneTasks += pDone;
+        if (p.tasks.length > 0 && pDone === p.tasks.length) {
+          completedProjectsCount++;
+        }
+      });
+
+      const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('overall-progress-pct').textContent = `${pct}%`;
+      document.getElementById('tasks-fraction').textContent = `${doneTasks}/${totalTasks}`;
+      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      document.getElementById('milestone-completed-label').textContent =
+        `${completedProjectsCount} of ${scheduled.length} Projects Complete`;
+
+      // Timer heading & preset label
+      document.getElementById('timer-card-heading').textContent = `Daily ${appState.dailyHours}h Sprint Timer`;
+      document.getElementById('preset-daily').textContent = `${appState.dailyHours}h`;
+    }
+
+    function getProjectSvgIcon(type) {
+      switch (type) {
+        case 'cmos':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4M2 16h4M18 12h4"/><path d="M6 5h5a7 7 0 0 1 0 14H6V5z"/><circle cx="19" cy="12" r="1.5"/></svg>`;
+        case 'esp32':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M9.5 12.5a3.5 3.5 0 0 1 5 0"/></svg>`;
+        case 'projector':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><circle cx="13" cy="12" r="2.5"/><path d="M18 10l4-2v8l-4-2"/><line x1="5" y1="11" x2="8" y2="11"/></svg>`;
+        case 'automation':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>`;
+        case 'code':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`;
+        case 'book':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+        case 'rocket':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>`;
+        case 'star':
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        default:
+          return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 12 17"/><polyline points="9 14 12 11 15 14"/></svg>`;
+      }
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projects-container');
+      const scheduled = getScheduledProjects();
+      const focusProj = getCurrentFocusProject();
+
+      container.innerHTML = scheduled.map(project => {
+        const isComplete = project.tasks.length > 0 && project.tasks.every(t => t.done);
+        const isCurrentFocus = !isComplete && focusProj && focusProj.id === project.id;
+        const doneCount = project.tasks.filter(t => t.done).length;
+
+        return `
+          <article class="glass-card rounded-3xl transition-all duration-200 ${isCurrentFocus ? 'ring-2 ring-forest/75' : ''}">
+            <!-- Card Header -->
+            <div onclick="toggleProjectExpand('${project.id}')" class="p-4 sm:p-5 flex items-center justify-between gap-3 cursor-pointer select-none">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
+                  isComplete ? 'bg-forest text-cream' : isCurrentFocus ? 'bg-olive text-cream' : 'bg-white/75 text-forest'
+                }">
+                  ${isComplete
+                    ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>`
+                    : getProjectSvgIcon(project.iconType)
+                  }
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-olive">
+                      ${project.dateRange} • ${project.tMinus} • ${project.totalHours}h
+                    </span>
+                    ${isCurrentFocus ? `<span class="px-2 py-0.5 rounded-md bg-forest text-cream text-[10px] font-bold uppercase tracking-wider">Focus</span>` : ''}
+                    ${isComplete ? `<span class="px-2 py-0.5 rounded-md bg-sage/40 text-forest text-[10px] font-bold uppercase tracking-wider">Done</span>` : ''}
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-forest truncate ${isComplete ? 'line-through opacity-70' : ''}">
+                    ${project.number}. ${project.title}
+                  </h3>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 flex-shrink-0">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-white/70 text-forest border border-forest/10">
+                  ${doneCount}/${project.tasks.length}
+                </span>
+                <svg class="w-5 h-5 text-forest transition-transform duration-200 ${project.expanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Expandable Tasks Body -->
+            ${project.expanded ? `
+              <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-forest/10 space-y-2.5">
+                ${project.tasks.map(task => `
+                  <label class="flex items-start gap-3 p-3 rounded-2xl bg-white/60 hover:bg-white/85 border border-forest/10 cursor-pointer transition">
+                    <input type="checkbox" class="sprint-checkbox mt-0.5" ${task.done ? 'checked' : ''} onchange="toggleTask('${project.id}', '${task.id}')" />
+                    <div class="flex-1 min-w-0">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-olive block">${task.day}</span>
+                      <span class="text-xs sm:text-sm font-semibold text-forest leading-snug block ${task.done ? 'line-through opacity-60' : ''}">
+                        ${task.text}
+                      </span>
+                    </div>
+                  </label>
+                `).join('')}
+
+                <!-- Add Custom Subtask Input -->
+                <form onsubmit="addCustomTask(event, '${project.id}')" class="flex items-center gap-2 pt-1">
+                  <input type="text" id="input-task-${project.id}" placeholder="Add a custom milestone..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/75 border border-forest/15 text-xs font-semibold text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest" />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-olive text-cream text-xs font-bold hover:bg-forest transition">
+                    + Add
+                  </button>
+                </form>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleProjectExpand(projectId) {
+      const proj = appState.projects.find(p => p.id === projectId);
+      if (proj) {
+        proj.expanded = !proj.expanded;
+        saveState();
+        renderProjects();
+      }
+    }
+
+    function toggleTask(projectId, taskId) {
+      const proj = appState.projects.find(p => p.id === projectId);
+      if (!proj) return;
+      const task = proj.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      task.done = !task.done;
+
+      if (proj.tasks.every(t => t.done)) {
+        const nextProj = appState.projects.find(p => p.tasks.some(t => !t.done));
+        if (nextProj) nextProj.expanded = true;
+        showToast('Project Completed!', `${proj.title} checked off on your Lock Screen.`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function addCustomTask(event, projectId) {
+      event.preventDefault();
+      const input = document.getElementById(`input-task-${projectId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const proj = appState.projects.find(p => p.id === projectId);
+      if (proj) {
+        proj.tasks.push({
+          id: `${projectId}-${Date.now()}`,
+          day: `Milestone ${proj.tasks.length + 1}`,
+          text,
+          done: false
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('Milestone Added', `Added to ${proj.title}`);
+      }
+    }
+
+    function resetTaskCheckboxes() {
+      appState.projects.forEach((p, idx) => {
+        p.expanded = idx === 0;
+        p.tasks.forEach(t => t.done = false);
+      });
+      saveState();
+      renderAll();
+      showToast('Checkboxes Cleared', 'All milestones reset to pending.');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. DYNAMIC DAILY FOCUS TIMER
+    // -------------------------------------------------------------------------
+    let activeTimerPreset = 'daily';
+    let timerTotalSeconds = Math.round(appState.dailyHours * 3600);
+    let timerRemainingSeconds = timerTotalSeconds;
+    let timerInterval = null;
+
+    function formatSeconds(sec) {
+      const hrs = Math.floor(sec / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = sec % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatSeconds(timerRemainingSeconds);
+      const pct = timerTotalSeconds > 0 ? (timerRemainingSeconds / timerTotalSeconds) * 100 : 0;
+      document.getElementById('timer-progress-bar').style.width = `${pct}%`;
+    }
+
+    function setTimerPreset(preset) {
+      pauseTimer();
+      activeTimerPreset = preset;
+      const minutes = preset === 'daily' ? Math.round(appState.dailyHours * 60) : preset;
+      timerTotalSeconds = minutes * 60;
+      timerRemainingSeconds = timerTotalSeconds;
+      updateTimerUI();
+
+      ['daily', 50, 25].forEach(key => {
+        const btn = document.getElementById(`preset-${key}`);
+        if (!btn) return;
+        btn.className = key === preset
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sage text-forest transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-cream/80 hover:text-cream transition';
+      });
+
+      document.getElementById('timer-status-text').textContent =
+        preset === 'daily' ? `Ready for today's ${appState.dailyHours}h focus block` : `Ready for ${minutes}-minute deep work block`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      document.getElementById('btn-timer-start').classList.add('hidden');
+      document.getElementById('btn-timer-pause').classList.remove('hidden');
+
+      const focusProj = getCurrentFocusProject();
+      document.getElementById('timer-status-text').textContent = focusProj ? `Focusing on: ${focusProj.title}` : 'Focus session running';
+
+      timerInterval = setInterval(() => {
+        if (timerRemainingSeconds > 0) {
+          timerRemainingSeconds--;
+          updateTimerUI();
+        } else {
+          pauseTimer();
+          document.getElementById('timer-status-text').textContent = 'Focus session complete!';
+          showToast('Sprint Block Finished!', 'Great job completing your dedicated session.');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById('btn-timer-start').classList.remove('hidden');
+      document.getElementById('btn-timer-pause').classList.add('hidden');
+      document.getElementById('timer-status-text').textContent = 'Session paused';
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerRemainingSeconds = timerTotalSeconds;
+      updateTimerUI();
+      document.getElementById('timer-status-text').textContent = 'Timer reset & ready';
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CUSTOMIZABLE DAILY REMINDERS
+    // -------------------------------------------------------------------------
+    function format12HourTime(time24) {
+      const [hStr, mStr] = (time24 || '12:00').split(':');
+      let h = parseInt(hStr, 10) || 0;
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr || '00'} ${suffix}`;
+    }
+
+    function renderReminders() {
+      const container = document.getElementById('reminders-container');
+      container.innerHTML = appState.reminders.map(rem => `
+        <div class="bg-white/65 border border-forest/15 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-sm font-extrabold text-forest block">${format12HourTime(rem.time)}</span>
+            <span class="text-xs font-semibold text-olive truncate block">${rem.label}</span>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="toggleReminder('${rem.id}')" role="switch" aria-checked="${rem.enabled}" class="toggle-track w-11 h-6 rounded-full p-0.5 flex items-center cursor-pointer ${rem.enabled ? 'bg-olive' : 'bg-forest/25'}">
+              <span class="toggle-thumb w-5 h-5 rounded-full bg-cream shadow-sm transform ${rem.enabled ? 'translate-x-5' : 'translate-x-0'}"></span>
+            </button>
+            <button onclick="deleteReminder('${rem.id}')" title="Remove Reminder" class="text-xs font-bold text-forest/45 hover:text-red-800 px-1">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleReminder(id) {
+      const rem = appState.reminders.find(r => r.id === id);
+      if (!rem) return;
+      rem.enabled = !rem.enabled;
+      saveState();
+      renderReminders();
+      showToast(`${rem.label} (${format12HourTime(rem.time)})`, rem.enabled ? 'Reminder enabled' : 'Reminder muted');
+    }
+
+    function addReminder(event) {
+      event.preventDefault();
+      const timeVal = document.getElementById('new-reminder-time').value;
+      const labelVal = document.getElementById('new-reminder-label').value.trim();
+      if (!timeVal || !labelVal) return;
+
+      appState.reminders.push({
+        id: `rem-${Date.now()}`,
+        time: timeVal,
+        label: labelVal,
+        enabled: true
+      });
+      document.getElementById('new-reminder-label').value = '';
+      saveState();
+      renderReminders();
+      showToast('Reminder Added', `${format12HourTime(timeVal)} – ${labelVal}`);
+    }
+
+    function deleteReminder(id) {
+      appState.reminders = appState.reminders.filter(r => r.id !== id);
+      saveState();
+      renderReminders();
+    }
+
+    function testReminderNotification() {
+      const focusProj = getCurrentFocusProject();
+      const msg = `${appState.sprintTitle}: ${focusProj ? focusProj.title : 'Sprint Time'}`;
+      const sub = `${appState.dailyHours}h focus block • ${getDaysLeft()} days left until ${formatShortDate(parseISODate(appState.deadlineDate))}`;
+      showToast(msg, sub);
+
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification(msg, { body: sub });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') new Notification(msg, { body: sub });
+          });
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. VIEW SWITCHER (DASHBOARD VS SCREENSAVER MODE)
+    // -------------------------------------------------------------------------
+    function switchView(viewName) {
+      const dashEl = document.getElementById('view-dashboard');
+      const ssEl = document.getElementById('view-screensaver');
+      const btnDash = document.getElementById('btn-mode-dashboard');
+      const btnSS = document.getElementById('btn-mode-screensaver');
+
+      if (viewName === 'screensaver') {
+        dashEl.classList.add('hidden');
+        ssEl.classList.remove('hidden');
+        btnSS.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-forest text-cream shadow-sm flex items-center gap-1.5';
+        btnDash.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-forest hover:bg-white/40';
+        renderLockScreenCanvas();
+      } else {
+        ssEl.classList.add('hidden');
+        dashEl.classList.remove('hidden');
+        btnDash.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-forest text-cream shadow-sm';
+        btnSS.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-forest hover:bg-white/40 flex items-center gap-1.5';
+      }
+    }
+
+    // Allow Esc key to close modal or exit Screensaver Mode
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('setup-modal');
+        if (!modal.classList.contains('hidden')) {
+          closeSetupModal();
+          return;
+        }
+        const ssView = document.getElementById('view-screensaver');
+        if (!ssView.classList.contains('hidden')) {
+          switchView('dashboard');
+        }
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 9. HTML5 CANVAS LOCK SCREEN / SCREENSAVER GENERATOR (1080 x 1920)
+    // -------------------------------------------------------------------------
+    function setWallpaperStyle(style) {
+      appState.wallpaperStyle = style;
+      saveState();
+
+      const btnOrbit = document.getElementById('style-btn-orbit');
+      const btnGlass = document.getElementById('style-btn-glass');
+      if (btnOrbit && btnGlass) {
+        btnOrbit.className = style === 'orbit'
+          ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-forest text-cream shadow-sm'
+          : 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-forest hover:bg-white/50';
+        btnGlass.className = style === 'glass'
+          ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-forest text-cream shadow-sm'
+          : 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-forest hover:bg-white/50';
+      }
+
+      const ssOrbit = document.getElementById('ss-style-orbit');
+      const ssGlass = document.getElementById('ss-style-glass');
+      if (ssOrbit && ssGlass) {
+        ssOrbit.className = style === 'orbit'
+          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-forest text-cream shadow-sm transition'
+          : 'px-3.5 py-2 rounded-xl text-xs font-extrabold glass-pill text-forest hover:bg-white/80 transition';
+        ssGlass.className = style === 'glass'
+          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-forest text-cream shadow-sm transition'
+          : 'px-3.5 py-2 rounded-xl text-xs font-extrabold glass-pill text-forest hover:bg-white/80 transition';
+      }
+
+      renderLockScreenCanvas();
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCanvasOrbitIcon(ctx, type, cx, cy, isDone, isFocus) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (isFocus) {
+        const glow = ctx.createRadialGradient(0, 0, 20, 0, 0, 125);
+        glow.addColorStop(0, 'rgba(99, 117, 69, 0.36)');
+        glow.addColorStop(1, 'rgba(99, 117, 69, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 125, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (type === 'esp32') {
+        drawRoundedRect(ctx, -78, -78, 156, 156, 34);
+        ctx.fillStyle = isDone ? '#455230' : '#9BA685';
+        ctx.fill();
+
+        ctx.strokeStyle = '#455230';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        for (let offset = -36; offset <= 36; offset += 18) {
+          ctx.beginPath(); ctx.moveTo(offset, -62); ctx.lineTo(offset, -46); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(offset, 46); ctx.lineTo(offset, 62); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-62, offset); ctx.lineTo(-46, offset); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(46, offset); ctx.lineTo(62, offset); ctx.stroke();
+        }
+
+        drawRoundedRect(ctx, -44, -44, 88, 88, 12);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        ctx.fillStyle = '#EBEBD8';
+        ctx.font = '700 22px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ESP32', 0, 2);
+
+        ctx.strokeStyle = '#455230';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(0, -82, 26, Math.PI * 1.22, Math.PI * 1.78); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -82, 44, Math.PI * 1.24, Math.PI * 1.76); ctx.stroke();
+      } else if (type === 'cmos') {
+        drawRoundedRect(ctx, -78, -72, 146, 144, 34);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        ctx.fillStyle = '#9BA685';
+        ctx.beginPath();
+        ctx.moveTo(-36, -38);
+        ctx.quadraticCurveTo(-18, 0, -36, 38);
+        ctx.quadraticCurveTo(18, 36, 36, 0);
+        ctx.quadraticCurveTo(18, -36, -36, -38);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#9BA685';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-68, -20); ctx.lineTo(-32, -20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-68, 20); ctx.lineTo(-32, 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(46, 0); ctx.lineTo(74, 0); ctx.stroke();
+
+        ctx.fillStyle = '#455230';
+        ctx.beginPath(); ctx.arc(42, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#9BA685';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      } else if (type === 'projector') {
+        ctx.strokeStyle = '#9BA685';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(28, -10); ctx.lineTo(65, -75); ctx.lineTo(105, -35); ctx.lineTo(45, 5);
+        ctx.moveTo(28, 10); ctx.lineTo(95, 45); ctx.lineTo(50, 75); ctx.closePath();
+        ctx.stroke();
+
+        drawRoundedRect(ctx, -85, -42, 170, 84, 20);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        drawRoundedRect(ctx, -64, 40, 22, 12, 5); ctx.fill();
+        drawRoundedRect(ctx, 42, 40, 22, 12, 5); ctx.fill();
+
+        ctx.fillStyle = '#9BA685';
+        ctx.beginPath(); ctx.arc(32, 0, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#455230';
+        ctx.beginPath(); ctx.arc(32, 0, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EBEBD8';
+        ctx.beginPath(); ctx.arc(38, -6, 6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#9BA685';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-62, -14); ctx.lineTo(-22, -14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-62, 14); ctx.lineTo(-22, 14); ctx.stroke();
+      } else if (type === 'automation') {
+        ctx.save();
+        ctx.rotate(Math.PI / 4);
+        drawRoundedRect(ctx, -56, -56, 112, 112, 22);
+        ctx.fillStyle = '#9BA685';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#455230';
+        ctx.beginPath(); ctx.arc(-4, 4, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EBEBD8';
+        ctx.beginPath(); ctx.arc(-4, 4, 16, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#455230';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-48, 48); ctx.lineTo(48, -48);
+        ctx.moveTo(16, -48); ctx.lineTo(48, -48); ctx.lineTo(48, -16);
+        ctx.stroke();
+      } else if (type === 'portfolio') {
+        ctx.fillStyle = '#455230';
+        ctx.beginPath();
+        ctx.moveTo(-76, -54); ctx.lineTo(-18, -54); ctx.lineTo(-2, -34); ctx.lineTo(76, -34);
+        ctx.quadraticCurveTo(86, -34, 86, -22); ctx.lineTo(86, 52);
+        ctx.quadraticCurveTo(86, 64, 74, 64); ctx.lineTo(-74, 64);
+        ctx.quadraticCurveTo(-86, 64, -86, 52); ctx.lineTo(-86, -42);
+        ctx.quadraticCurveTo(-86, -54, -76, -54);
+        ctx.closePath();
+        ctx.fill();
+
+        drawRoundedRect(ctx, -76, -24, 152, 78, 12);
+        ctx.fillStyle = '#9BA685';
+        ctx.fill();
+
+        ctx.strokeStyle = '#455230';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 38); ctx.lineTo(0, -6);
+        ctx.moveTo(-20, 12); ctx.lineTo(0, -8); ctx.lineTo(20, 12);
+        ctx.stroke();
+      } else if (type === 'code') {
+        drawRoundedRect(ctx, -76, -68, 152, 136, 32);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        ctx.strokeStyle = '#9BA685';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-24, -24); ctx.lineTo(-50, 0); ctx.lineTo(-24, 24);
+        ctx.moveTo(24, -24); ctx.lineTo(50, 0); ctx.lineTo(24, 24);
+        ctx.moveTo(8, -32); ctx.lineTo(-8, 32);
+        ctx.stroke();
+      } else if (type === 'book') {
+        drawRoundedRect(ctx, -72, -76, 144, 152, 26);
+        ctx.fillStyle = '#9BA685';
+        ctx.fill();
+
+        drawRoundedRect(ctx, -52, -56, 104, 112, 14);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        ctx.strokeStyle = '#EBEBD8';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-26, -22); ctx.lineTo(26, -22);
+        ctx.moveTo(-26, 2); ctx.lineTo(26, 2);
+        ctx.moveTo(-26, 26); ctx.lineTo(10, 26);
+        ctx.stroke();
+      } else if (type === 'rocket') {
+        drawRoundedRect(ctx, -76, -76, 152, 152, 34);
+        ctx.fillStyle = '#455230';
+        ctx.fill();
+
+        ctx.fillStyle = '#9BA685';
+        ctx.beginPath();
+        ctx.moveTo(0, -52);
+        ctx.quadraticCurveTo(36, -16, 24, 32);
+        ctx.lineTo(-24, 32);
+        ctx.quadraticCurveTo(-36, -16, 0, -52);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#455230';
+        ctx.beginPath(); ctx.arc(0, -6, 12, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = '#EBEBD8';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 46); ctx.lineTo(-22, 60);
+        ctx.moveTo(0, 46); ctx.lineTo(0, 64);
+        ctx.moveTo(14, 46); ctx.lineTo(22, 60);
+        ctx.stroke();
+      } else {
+        // 'star'
+        drawRoundedRect(ctx, -76, -76, 152, 152, 34);
+        ctx.fillStyle = '#9BA685';
+        ctx.fill();
+
+        ctx.fillStyle = '#455230';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 52 : 24;
+          const angle = (i * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (isDone) {
+        ctx.fillStyle = '#637545';
+        ctx.beginPath();
+        ctx.arc(64, -64, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#EBEBD8';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(53, -64); ctx.lineTo(61, -56); ctx.lineTo(76, -72);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawLockScreenToCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;  // 1080
+      const H = canvas.height; // 1920
+
+      const scheduled = getScheduledProjects();
+      const daysLeft = getDaysLeft();
+      const focusProj = getCurrentFocusProject();
+      const allDone = scheduled.length > 0 && scheduled.every(p => p.tasks.every(t => t.done));
+      const sprintTitleUpper = appState.sprintTitle.toUpperCase();
+      const deadlineShort = formatShortDate(parseISODate(appState.deadlineDate)).toUpperCase();
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (appState.wallpaperStyle === 'orbit') {
+        // =====================================================================
+        // STYLE A: CONNECTED ORBIT SCREENSAVER (CLEAN, NO CLOCK/DATE CLUTTER)
+        // =====================================================================
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#EFEFDE');
+        bgGrad.addColorStop(0.5, '#EBEBD8');
+        bgGrad.addColorStop(1, '#E2E2CC');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Header Text
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#455230';
+        ctx.font = '800 76px Montserrat, sans-serif';
+        ctx.fillText('SCREEN SAVER', W / 2, 225);
+
+        ctx.font = '500 62px Montserrat, sans-serif';
+        const subTitle = sprintTitleUpper.length > 22 ? sprintTitleUpper.slice(0, 22) + '…' : sprintTitleUpper;
+        ctx.fillText(subTitle, W / 2, 308);
+
+        // Countdown Headline
+        ctx.fillStyle = '#53623B';
+        ctx.font = '800 90px Montserrat, sans-serif';
+        const daysHeadline = daysLeft === 0 ? 'SPRINT COMPLETE' : (daysLeft === 1 ? '1 DAY LEFT' : `${daysLeft} DAYS LEFT`);
+        ctx.fillText(daysHeadline, W / 2, 445);
+
+        ctx.fillStyle = '#455230';
+        ctx.font = '600 48px Montserrat, sans-serif';
+        ctx.fillText('UNTIL DEADLINE', W / 2, 518);
+
+        // Orbit Ring Center & Dynamic Node Placement (up to 6 nodes)
+        const cx = W / 2;
+        const cy = 965;
+        const rx = 285;
+        const ry = 250;
+
+        ctx.strokeStyle = 'rgba(155, 166, 133, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(155, 166, 133, 0.30)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - 35, ry + 25, 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const visibleProjects = scheduled.slice(0, 6);
+        const count = visibleProjects.length;
+
+        visibleProjects.forEach((proj, idx) => {
+          let x = cx;
+          let y = cy;
+
+          if (count === 1) {
+            x = cx; y = cy;
+          } else if (count === 5) {
+            // Exact classic 5-node pentagon orbit positions
+            const presets = [
+              { x: cx - 280, y: cy - 55 },  // Left
+              { x: cx,       y: cy - 245 }, // Top
+              { x: cx + 285, y: cy - 55 },  // Right
+              { x: cx - 175, y: cy + 215 }, // Bottom Left
+              { x: cx + 175, y: cy + 215 }  // Bottom Right
+            ];
+            x = presets[idx].x;
+            y = presets[idx].y;
+          } else {
+            const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / count;
+            x = cx + Math.cos(angle) * rx;
+            y = cy + Math.sin(angle) * ry;
+          }
+
+          const isDone = proj.tasks.every(t => t.done);
+          const isFocus = !allDone && focusProj && focusProj.id === proj.id;
+          drawCanvasOrbitIcon(ctx, proj.iconType, x, y, isDone, isFocus);
+        });
+
+        // Current Focus Footer Block
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#455230';
+        ctx.font = '600 40px Montserrat, sans-serif';
+        ctx.fillText('CURRENT FOCUS:', W / 2, 1415);
+
+        ctx.font = '700 43px Montserrat, sans-serif';
+        const focusLine = !focusProj
+          ? 'No Projects Added'
+          : allDone
+            ? `All ${scheduled.length} Projects Completed!`
+            : `${focusProj.number}. ${focusProj.title} (${focusProj.dateRange})`;
+        ctx.fillText(focusLine, W / 2, 1480);
+
+        // Progress Indicator Dots
+        const dotCount = Math.min(scheduled.length, 8);
+        const dotSpacing = 48;
+        const dotStartX = W / 2 - ((dotCount - 1) * dotSpacing) / 2;
+        scheduled.slice(0, dotCount).forEach((p, idx) => {
+          const done = p.tasks.every(t => t.done);
+          ctx.fillStyle = done ? '#455230' : '#9BA685';
+          ctx.beginPath();
+          ctx.arc(dotStartX + idx * dotSpacing, 1580, done ? 11 : 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+      } else {
+        // =====================================================================
+        // STYLE B: FROSTED GLASS T-MINUS WIDGET (WITH CLEAN TOP SPACE FOR CLOCK)
+        // =====================================================================
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#EBEBD8');
+        grad.addColorStop(0.45, '#C7CEB4');
+        grad.addColorStop(0.75, '#7E8E61');
+        grad.addColorStop(1, '#58683C');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Frosted Glass Card Container (y: 360 -> 1560, leaving clean top space)
+        const cardX = 76;
+        const cardY = 360;
+        const cardW = W - 152;
+        const cardH = 1200;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(69, 82, 48, 0.25)';
+        ctx.shadowBlur = 50;
+        ctx.shadowOffsetY = 24;
+
+        const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+        cardGrad.addColorStop(0, 'rgba(235, 235, 216, 0.74)');
+        cardGrad.addColorStop(1, 'rgba(155, 166, 133, 0.46)');
+
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 68);
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 68);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Card Title
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#455230';
+        ctx.font = '800 50px Montserrat, sans-serif';
+        ctx.fillText('T-MINUS COUNTDOWN:', W / 2, cardY + 120);
+
+        const widgetTitle = sprintTitleUpper.length > 22 ? sprintTitleUpper.slice(0, 22) + '…' : sprintTitleUpper;
+        ctx.font = '800 52px Montserrat, sans-serif';
+        ctx.fillText(widgetTitle, W / 2, cardY + 190);
+
+        // Deadline Subtitle
+        ctx.fillStyle = '#455230';
+        ctx.font = '600 40px Montserrat, sans-serif';
+        const subBadge = daysLeft === 0
+          ? `DEADLINE: ${deadlineShort} • COMPLETE`
+          : `DEADLINE: ${deadlineShort} • ${daysLeft}D LEFT`;
+        ctx.fillText(subBadge, W / 2, cardY + 295);
+
+        // Dynamic Checklist Rows (up to 6 projects)
+        const visibleRows = scheduled.slice(0, 6);
+        const listStartX = cardX + 70;
+        let rowY = cardY + 425;
+        const rowGap = visibleRows.length > 5 ? 115 : 132;
+
+        visibleRows.forEach(proj => {
+          const isDone = proj.tasks.every(t => t.done);
+
+          // Glass Checkbox
+          const boxSize = 58;
+          const boxY = rowY - 43;
+          drawRoundedRect(ctx, listStartX, boxY, boxSize, boxSize, 16);
+          ctx.fillStyle = isDone ? '#455230' : 'rgba(255, 255, 255, 0.58)';
+          ctx.fill();
+          ctx.strokeStyle = isDone ? '#455230' : 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          if (isDone) {
+            ctx.strokeStyle = '#EBEBD8';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(listStartX + 15, boxY + 30);
+            ctx.lineTo(listStartX + 25, boxY + 42);
+            ctx.lineTo(listStartX + 45, boxY + 18);
+            ctx.stroke();
+          }
+
+          // Milestone Text
+          ctx.textAlign = 'left';
+          ctx.fillStyle = isDone ? 'rgba(26, 32, 18, 0.52)' : '#1C2214';
+          ctx.font = '600 37px Montserrat, sans-serif';
+          const rawLabel = `${proj.startDateLabel}: ${proj.title}`;
+          const label = rawLabel.length > 26 ? rawLabel.slice(0, 25) + '…' : rawLabel;
+          ctx.fillText(label, listStartX + 86, rowY);
+
+          if (isDone) {
+            const textWidth = ctx.measureText(label).width;
+            ctx.strokeStyle = 'rgba(26, 32, 18, 0.52)';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(listStartX + 86, rowY - 12);
+            ctx.lineTo(listStartX + 86 + textWidth, rowY - 12);
+            ctx.stroke();
+          }
+
+          rowY += rowGap;
+        });
+
+        // Subtle Footer Caption
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(235, 235, 216, 0.80)';
+        ctx.font = '600 28px Montserrat, sans-serif';
+        ctx.fillText(`SCREEN SAVER PROJECT • ${appState.dailyHours}H / DAY`, W / 2, H - 85);
+      }
+    }
+
+    function renderLockScreenCanvas() {
+      const previewCanvas = document.getElementById('lockscreen-canvas');
+      const fullCanvas = document.getElementById('screensaver-full-canvas');
+      drawLockScreenToCanvas(previewCanvas);
+      drawLockScreenToCanvas(fullCanvas);
+    }
+
+    function downloadWallpaperPNG() {
+      const canvas = document.getElementById('lockscreen-canvas');
+      drawLockScreenToCanvas(canvas);
+      try {
+        const link = document.createElement('a');
+        const slug = appState.sprintTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sprint';
+        link.download = `${slug}-lockscreen-1080x1920.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('1080×1920 PNG Downloaded!', 'Ready to set as your phone lock screen.');
+      } catch (err) {
+        console.error('Download failed:', err);
+        showToast('Download Error', 'Unable to export PNG in this browser context.');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. MASTER RENDER & INIT
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      renderProjects();
+      updateDashboardStats();
+      renderReminders();
+      setWallpaperStyle(appState.wallpaperStyle);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setTimerPreset('daily');
+      renderAll();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderLockScreenCanvas());
+      }
+    });
+  </script>
+</body>
+</html>
