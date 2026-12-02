@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customizable Sprint Planner & Lock Screen Generator</title>
+  <title>Project Tracker | Plan and Track Your Work</title>
   
   <!-- Google Fonts: Montserrat -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -163,7 +163,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block leading-none">Sprint & Screensaver Studio</span>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block leading-none">Project Tracker</span>
           <h1 id="nav-sprint-title" class="text-base sm:text-lg font-extrabold tracking-tight text-forest leading-tight truncate">
             PROJECT SPRINT
           </h1>
@@ -177,12 +177,12 @@
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
           </svg>
-          <span>Edit Sprint Setup</span>
+          <span>Edit plan</span>
         </button>
 
         <div class="glass-pill p-1 rounded-xl flex items-center gap-1" role="tablist">
           <button id="btn-mode-dashboard" onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-forest text-cream shadow-sm">
-            Dashboard
+            Track Progress
           </button>
           <button id="btn-mode-screensaver" onclick="switchView('screensaver')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-forest hover:bg-white/40 flex items-center gap-1.5">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -208,7 +208,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-forest text-cream">
               <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
-              <span id="hero-date-window">Dec 2 – Dec 11</span>
+              <span id="hero-date-window">Set your planning dates</span>
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/70 text-forest border border-forest/15">
               <svg class="w-3.5 h-3.5 text-olive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -225,7 +225,7 @@
               <span class="text-lg sm:text-xl font-bold uppercase tracking-wide text-olive">UNTIL DEADLINE</span>
             </div>
             <p id="hero-summary-line" class="text-xs sm:text-sm font-medium text-forest/80 mt-1">
-              5 Projects • 40 Total Hours Budget • Target Deadline: <strong class="text-forest">Dec 11, 2026</strong>
+              Set a goal, add a project and task, then generate your plan to see progress here.
             </p>
           </div>
 
@@ -234,7 +234,7 @@
             <div class="min-w-0">
               <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Current Focus</span>
               <p id="current-focus-text" class="text-base sm:text-lg font-extrabold text-forest mt-0.5 truncate">
-                1. CMOS Logic Gates (Dec 2–3)
+                Set up your first project
               </p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
@@ -300,8 +300,8 @@
       <!-- Overall Sprint Progress Bar -->
       <div class="mt-5 pt-4 border-t border-forest/10">
         <div class="flex justify-between text-xs font-bold text-forest/80 mb-1.5">
-          <span>Sprint Milestone Progress</span>
-          <span id="milestone-completed-label">0 of 5 Projects Complete</span>
+          <span>Plan Progress</span>
+          <span id="milestone-completed-label">Add a project to start tracking</span>
         </div>
         <div class="w-full h-3 bg-white/60 rounded-full overflow-hidden p-0.5 border border-forest/10">
           <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sage via-olive to-forest rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -318,12 +318,12 @@
         <!-- Projects Section Header -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-xl font-extrabold text-forest tracking-tight">Sprint Roadmap & Milestones</h2>
-            <p class="text-xs font-medium text-forest/75">Check off milestones to update your Current Focus and Lock Screen.</p>
+            <h2 class="text-xl font-extrabold text-forest tracking-tight">Projects and tasks</h2>
+            <p class="text-xs font-medium text-forest/75">Check off tasks to update your progress and current focus.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="openSetupModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-olive/15 text-forest hover:bg-olive/25 transition">
-              + Manage Projects
+              Edit projects
             </button>
             <button onclick="resetTaskCheckboxes()" class="px-3 py-2 rounded-xl text-xs font-bold glass-pill text-forest hover:bg-white/80 transition">
               Uncheck All
@@ -470,12 +470,12 @@
       <!-- Modal Header -->
       <div class="px-5 sm:px-7 py-4 border-b border-forest/15 flex items-center justify-between gap-3 bg-white/40">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Sprint Customizer</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-forest">Configure Deadline, Hours & Projects</h2>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-olive block">Planning setup</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-forest">Build your plan step by step</h2>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="startFreshTemplate()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage/35 text-forest hover:bg-sage/55 transition">
-            Start Fresh / New Sprint
+          <button type="button" onclick="startBlankPlan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage/35 text-forest hover:bg-sage/55 transition">
+            Clear and start over
           </button>
           <button type="button" onclick="closeSetupModal()" class="w-9 h-9 rounded-xl bg-white/70 text-forest hover:bg-white flex items-center justify-center font-bold transition" aria-label="Close">
             ✕
@@ -490,20 +490,21 @@
         <div class="bg-white/60 border border-forest/15 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">1</span>
-            <h3 class="text-sm sm:text-base font-extrabold text-forest">Sprint Goal & Target Deadline</h3>
+            <h3 class="text-sm sm:text-base font-extrabold text-forest">Set your goal and dates</h3>
           </div>
+          <p class="text-xs leading-relaxed text-forest/70">A sprint is the time window you choose to work toward a goal. Give it a name, then choose when it starts and when you want to finish.</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
             <div class="sm:col-span-6">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Sprint / Goal Title</label>
-              <input type="text" id="setup-sprint-title" placeholder="e.g., PROJECT SPRINT" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">What do you want to finish?</label>
+              <input type="text" id="setup-sprint-title" placeholder="e.g., Plan my portfolio" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
             </div>
             <div class="sm:col-span-3">
               <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Start Date</label>
               <input type="date" id="setup-start-date" onchange="recalculateSetupSummary()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
             </div>
             <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Final Deadline</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-olive mb-1">Target finish date</label>
               <input type="date" id="setup-end-date" onchange="recalculateSetupSummary()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-forest/20 text-xs sm:text-sm font-bold text-forest focus:outline-none focus:border-forest" />
             </div>
           </div>
@@ -514,13 +515,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">2</span>
-              <h3 class="text-sm sm:text-base font-extrabold text-forest">Daily Dedicated Hours</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-forest">Choose daily focus time</h3>
             </div>
             <span id="setup-capacity-badge" class="px-3 py-1 rounded-full bg-forest text-cream text-xs font-bold">
               10 Days × 4h = 40 Total Hours
             </span>
           </div>
 
+          <p class="text-xs leading-relaxed text-forest/70">Set a realistic number of hours you can spend on this plan each day. The tracker uses it to estimate your available time.</p>
           <div class="flex items-center gap-4 pt-1">
             <input type="range" id="setup-hours-slider" min="0.5" max="12" step="0.5" value="4" oninput="syncHoursInputs(this.value)" class="flex-1 cursor-pointer" />
             <div class="flex items-center gap-1.5 bg-white border border-forest/20 rounded-xl px-3 py-2">
@@ -535,11 +537,11 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-forest text-cream text-xs font-extrabold flex items-center justify-center">3</span>
-              <h3 class="text-sm sm:text-base font-extrabold text-forest">Projects & Day Allocation</h3>
+              <h3 class="text-sm sm:text-base font-extrabold text-forest">Add your projects and tasks</h3>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="autoDistributeDays()" class="px-3 py-1.5 rounded-xl bg-white border border-forest/20 text-forest text-xs font-bold hover:bg-cream transition">
-                Auto-Balance Days
+                Spread days evenly
               </button>
               <button type="button" onclick="addSetupProjectRow()" class="px-3 py-1.5 rounded-xl bg-olive text-cream text-xs font-extrabold hover:bg-forest transition">
                 + Add Project
@@ -547,6 +549,7 @@
             </div>
           </div>
 
+          <p class="text-xs leading-relaxed text-forest/70">A project is a larger outcome you want to finish. Add a short, clear task for each action you can check off as you make progress.</p>
           <!-- Dynamic Project Rows List -->
           <div id="setup-projects-list" class="space-y-3">
             <!-- Rendered by JS -->
@@ -557,15 +560,13 @@
 
       <!-- Modal Footer -->
       <div class="px-5 sm:px-7 py-4 border-t border-forest/15 bg-white/50 flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onclick="restoreDefault5Projects()" class="text-xs font-bold text-olive hover:text-forest underline">
-          Restore 5-Project Hardware/Tech Sprint
-        </button>
+        <span class="text-xs text-forest/60">Add only the work you want to track.</span>
         <div class="flex items-center gap-2.5">
           <button type="button" onclick="closeSetupModal()" class="px-4 py-2.5 rounded-xl glass-pill text-xs sm:text-sm font-bold text-forest hover:bg-white transition">
             Cancel
           </button>
           <button type="button" onclick="applySprintSetup()" class="px-5 py-2.5 rounded-xl bg-forest text-cream text-xs sm:text-sm font-extrabold hover:bg-olive active:scale-[0.98] transition shadow-sm">
-            Generate Plan & Lock Screen
+            Create my plan
           </button>
         </div>
       </div>
@@ -579,6 +580,7 @@
     // 1. CONSTANTS, ICONS & DEFAULT DATA
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'custom_sprint_studio_v2';
+    const SAMPLE_PROJECT_IDS = new Set(['p1', 'p2', 'p3', 'p4', 'p5']);
 
     const ICON_OPTIONS = [
       { value: 'project', label: '📁 Project', glyph: '📁' },
@@ -632,10 +634,20 @@
     }
 
     function getDefaultState() {
+      const today = new Date();
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const deadline = new Date(start);
+      deadline.setDate(deadline.getDate() + 9);
+      const toDateInputValue = date => [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+
       return {
         sprintTitle: 'PROJECT SPRINT',
-        startDate: '2026-12-02',
-        deadlineDate: '2026-12-11',
+        startDate: toDateInputValue(start),
+        deadlineDate: toDateInputValue(deadline),
         dailyHours: 4,
         wallpaperStyle: 'orbit', // 'orbit' | 'glass'
         countdownMode: 'sprint', // 'sprint' | 'realtime'
@@ -643,63 +655,7 @@
           { id: 'r1', time: '12:00', label: 'Midday Check-in', enabled: true },
           { id: 'r2', time: '16:00', label: 'Session Start', enabled: true }
         ],
-        projects: [
-          {
-            id: 'p1',
-            title: 'CMOS Logic Gates',
-            iconType: 'technology',
-            allocatedDays: 2,
-            expanded: true,
-            tasks: [
-              { id: 'p1-d1', day: 'Day 1', text: 'Gather NMOS/PMOS transistors, wire & verify NOT, NAND, and NOR gates on breadboard', done: false },
-              { id: 'p1-d2', day: 'Day 2', text: 'Build combinational circuit (XOR / half-adder), test truth table & capture meter readings', done: false }
-            ]
-          },
-          {
-            id: 'p2',
-            title: 'ESP32 Smart Switch',
-            iconType: 'technology',
-            allocatedDays: 2,
-            expanded: false,
-            tasks: [
-              { id: 'p2-d1', day: 'Day 1', text: 'Set up relay/MOSFET driver circuit safely, flash ESP32 firmware & test local GPIO switching', done: false },
-              { id: 'p2-d2', day: 'Day 2', text: 'Connect to Wi-Fi/MQTT or smart home hub, test remote switching & document wiring diagram', done: false }
-            ]
-          },
-          {
-            id: 'p3',
-            title: 'Projection Mapping',
-            iconType: 'media',
-            allocatedDays: 2,
-            expanded: false,
-            tasks: [
-              { id: 'p3-d1', day: 'Day 1', text: 'Set up projector & surface, pick software (TouchDesigner/MadMapper), calibrate mesh & masks', done: false },
-              { id: 'p3-d2', day: 'Day 2', text: 'Design/map visual shaders or animations onto target object & record a clean demo video', done: false }
-            ]
-          },
-          {
-            id: 'p4',
-            title: 'Automated Workflows',
-            iconType: 'workflow',
-            allocatedDays: 2,
-            expanded: false,
-            tasks: [
-              { id: 'p4-d1', day: 'Day 1', text: 'Define trigger-action logic, set up automation tool/scripts, and connect core APIs/services', done: false },
-              { id: 'p4-d2', day: 'Day 2', text: 'Add error handling, run end-to-end stress tests, and log/verify automated execution', done: false }
-            ]
-          },
-          {
-            id: 'p5',
-            title: 'Portfolio Upgrade',
-            iconType: 'project',
-            allocatedDays: 2,
-            expanded: false,
-            tasks: [
-              { id: 'p5-d1', day: 'Day 1', text: 'Gather photos, videos, schematics & writeups from Projects 1–4; structure case studies', done: false },
-              { id: 'p5-d2', day: 'Day 2', text: 'Update layout/UI, deploy changes, and double-check all live links & mobile responsiveness', done: false }
-            ]
-          }
-        ]
+        projects: []
       };
     }
 
@@ -712,9 +668,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           appState = { ...getDefaultState(), ...parsed };
-          appState.projects = Array.isArray(appState.projects)
-            ? appState.projects.map(project => ({ ...project, iconType: normalizeIconType(project.iconType) }))
-            : getDefaultState().projects;
+          const savedProjects = Array.isArray(parsed.projects) ? parsed.projects : appState.projects;
+          const userProjects = savedProjects.filter(project => project && !SAMPLE_PROJECT_IDS.has(project.id));
+          appState.projects = userProjects.map(project => ({
+            ...project,
+            iconType: normalizeIconType(project.iconType)
+          }));
+          if (userProjects.length !== savedProjects.length) saveState();
         }
       } catch (err) {
         console.warn('Could not load saved state:', err);
@@ -889,7 +849,7 @@
       if (draftProjects.length === 0) {
         container.innerHTML = `
           <div class="text-center py-6 bg-white/50 rounded-2xl border border-dashed border-forest/25">
-            <p class="text-xs font-bold text-forest/70">No projects yet. Click <strong>+ Add Project</strong> to build your sprint!</p>
+            <p class="text-xs font-bold text-forest/70">No projects yet. Start by adding one outcome you want to finish, then add its first task.</p>
           </div>
         `;
         return;
@@ -911,8 +871,8 @@
 
               <!-- Project Title -->
               <div class="sm:col-span-5">
-                <label class="block text-[10px] font-bold uppercase text-olive mb-0.5">Project Name</label>
-                <input type="text" value="${proj.title.replace(/"/g, '&quot;')}" oninput="updateDraftProject(${idx}, 'title', this.value)" placeholder="Project title..." class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-forest/15 text-xs font-bold text-forest focus:outline-none focus:border-forest" />
+                <label class="block text-[10px] font-bold uppercase text-olive mb-0.5">Project / outcome name</label>
+                <input type="text" value="${proj.title.replace(/"/g, '&quot;')}" oninput="updateDraftProject(${idx}, 'title', this.value)" placeholder="Name this outcome" class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-forest/15 text-xs font-bold text-forest focus:outline-none focus:border-forest" />
               </div>
 
               <!-- Icon Selector -->
@@ -937,7 +897,7 @@
 
             <!-- Quick Milestone Tasks Editor -->
             <div class="pt-1.5 border-t border-forest/10 flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] font-bold uppercase text-olive mr-1">Milestones (${proj.tasks.length}):</span>
+              <span class="text-[10px] font-bold uppercase text-olive mr-1">Tasks / steps (${proj.tasks.length}):</span>
               ${proj.tasks.map((t, tIdx) => `
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cream text-[11px] font-semibold text-forest border border-forest/10">
                   <span class="truncate max-w-[160px]">${t.text}</span>
@@ -997,7 +957,7 @@
       const nextNum = p.tasks.length + 1;
       p.tasks.push({
         id: `${p.id}-t-${Date.now()}`,
-        day: `Milestone ${nextNum}`,
+        day: `Task ${nextNum}`,
         text,
         done: false
       });
@@ -1008,18 +968,15 @@
     function addSetupProjectRow() {
       const nextNum = draftProjects.length + 1;
       const chosenIcon = ICON_OPTIONS[(nextNum - 1) % ICON_OPTIONS.length].value;
-      const newId = `proj-${Date.now()}`;
+      const newId = `project-${Date.now()}`;
 
       draftProjects.push({
         id: newId,
-        title: `Project ${nextNum}`,
+        title: '',
         iconType: chosenIcon,
-        allocatedDays: 2,
+        allocatedDays: 1,
         expanded: nextNum === 1,
-        tasks: [
-          { id: `${newId}-1`, day: 'Day 1', text: 'Core setup, architecture & initial build', done: false },
-          { id: `${newId}-2`, day: 'Day 2', text: 'Testing, refinement & final verification', done: false }
-        ]
+        tasks: []
       });
       renderSetupProjectsList();
     }
@@ -1042,54 +999,25 @@
       showToast('Days Auto-Balanced', `Distributed ${totalDays} days across ${draftProjects.length} projects.`);
     }
 
-    function startFreshTemplate() {
+    function startBlankPlan() {
       const today = new Date();
-      const isoToday = today.toISOString().split('T')[0];
-      const weekAhead = addDays(today, 6).toISOString().split('T')[0];
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const deadline = addDays(start, 6);
+      const toInputDate = date => [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
 
-      document.getElementById('setup-sprint-title').value = 'MY CUSTOM SPRINT';
-      document.getElementById('setup-start-date').value = isoToday;
-      document.getElementById('setup-end-date').value = weekAhead;
+      document.getElementById('setup-sprint-title').value = 'MY SPRINT';
+      document.getElementById('setup-start-date').value = toInputDate(start);
+      document.getElementById('setup-end-date').value = toInputDate(deadline);
       syncHoursInputs(3);
 
-      draftProjects = [
-        {
-          id: `fresh-${Date.now()}-1`,
-          title: 'Milestone 1: Research & Setup',
-          iconType: 'learning',
-          allocatedDays: 2,
-          expanded: true,
-          tasks: [
-            { id: 'f1-1', day: 'Day 1', text: 'Gather requirements & outline plan', done: false },
-            { id: 'f1-2', day: 'Day 2', text: 'Build initial prototype / draft', done: false }
-          ]
-        },
-        {
-          id: `fresh-${Date.now()}-2`,
-          title: 'Milestone 2: Build & Ship',
-          iconType: 'goal',
-          allocatedDays: 3,
-          expanded: false,
-          tasks: [
-            { id: 'f2-1', day: 'Day 1', text: 'Core implementation & testing', done: false },
-            { id: 'f2-2', day: 'Day 2', text: 'Final polish & delivery', done: false }
-          ]
-        }
-      ];
+      draftProjects = [];
       renderSetupProjectsList();
       recalculateSetupSummary();
-      showToast('Fresh Template Loaded', 'Customize your dates, hours, and projects, then click Generate.');
-    }
-
-    function restoreDefault5Projects() {
-      const def = getDefaultState();
-      document.getElementById('setup-sprint-title').value = def.sprintTitle;
-      document.getElementById('setup-start-date').value = def.startDate;
-      document.getElementById('setup-end-date').value = def.deadlineDate;
-      syncHoursInputs(def.dailyHours);
-      draftProjects = def.projects;
-      renderSetupProjectsList();
-      recalculateSetupSummary();
+      showToast('Blank plan ready', 'Add a project, name it, and give it clear tasks to track.');
     }
 
     function applySprintSetup() {
@@ -1103,14 +1031,19 @@
         return;
       }
 
-      // Ensure every project has a title and at least 1 task
-      draftProjects.forEach((p, i) => {
-        if (!p.title.trim()) p.title = `Project ${i + 1}`;
-        if (!p.tasks || p.tasks.length === 0) {
-          p.tasks = [{ id: `${p.id}-default`, day: 'Milestone 1', text: `Complete ${p.title}`, done: false }];
-        }
-      });
+      const unnamedProject = draftProjects.find(project => !String(project.title || '').trim());
+      if (unnamedProject) {
+        showToast('Name every project', 'Give each project a short name that describes the outcome you want to finish.');
+        return;
+      }
 
+      const projectWithoutTasks = draftProjects.find(project =>
+        !Array.isArray(project.tasks) || project.tasks.length === 0
+      );
+      if (projectWithoutTasks) {
+        showToast('Add a task to every project', 'Use + Add Task to list the first step you will take for each project.');
+        return;
+      }
       appState.sprintTitle = titleInput || 'PROJECT SPRINT';
       appState.startDate = startVal || appState.startDate;
       appState.deadlineDate = endVal || appState.deadlineDate;
@@ -1151,7 +1084,9 @@
 
       // Days Left Headline
       const heroDaysEl = document.getElementById('hero-days-number');
-      if (daysLeft === 0) {
+      if (scheduled.length === 0) {
+        heroDaysEl.textContent = 'READY TO PLAN';
+      } else if (daysLeft === 0) {
         heroDaysEl.textContent = 'SPRINT COMPLETE';
       } else if (daysLeft === 1) {
         heroDaysEl.textContent = '1 DAY LEFT';
@@ -1160,8 +1095,15 @@
       }
 
       const totalHoursBudget = +(scheduled.reduce((sum, p) => sum + p.totalHours, 0)).toFixed(1);
-      document.getElementById('hero-summary-line').innerHTML =
-        `${scheduled.length} Project${scheduled.length === 1 ? '' : 's'} • ${totalHoursBudget} Total Hours Budget • Target Deadline: <strong class="text-forest">${formatFullDate(endObj)}</strong>`;
+      const summaryEl = document.getElementById('hero-summary-line');
+      if (scheduled.length === 0) {
+        summaryEl.textContent = 'Set a goal, add a project and task, then generate your plan to see progress here.';
+      } else {
+        summaryEl.innerHTML =
+          scheduled.length + (scheduled.length === 1 ? ' Project' : ' Projects') +
+          ' • ' + totalHoursBudget + ' Total Hours Budget • Target Deadline: <strong class="text-forest">' +
+          formatFullDate(endObj) + '</strong>';
+      }
 
       // Current Focus
       const focusProj = getCurrentFocusProject();
@@ -1169,7 +1111,7 @@
       const focusTextEl = document.getElementById('current-focus-text');
 
       if (!focusProj) {
-        focusTextEl.textContent = 'No projects configured';
+        focusTextEl.textContent = 'Add a project to choose your first focus';
       } else if (allDone) {
         focusTextEl.textContent = `All ${scheduled.length} Sprint Projects Completed!`;
       } else {
@@ -1194,8 +1136,9 @@
       document.getElementById('overall-progress-pct').textContent = `${pct}%`;
       document.getElementById('tasks-fraction').textContent = `${doneTasks}/${totalTasks}`;
       document.getElementById('overall-progress-bar').style.width = `${pct}%`;
-      document.getElementById('milestone-completed-label').textContent =
-        `${completedProjectsCount} of ${scheduled.length} Projects Complete`;
+      document.getElementById('milestone-completed-label').textContent = scheduled.length === 0
+        ? 'Add a project to start tracking'
+        : completedProjectsCount + ' of ' + scheduled.length + ' Projects Complete';
 
       // Timer heading & preset label
       document.getElementById('timer-card-heading').textContent = `Daily ${appState.dailyHours}h Sprint Timer`;
@@ -1210,6 +1153,17 @@
       const container = document.getElementById('projects-container');
       const scheduled = getScheduledProjects();
       const focusProj = getCurrentFocusProject();
+
+      if (scheduled.length === 0) {
+        container.innerHTML =
+          '<div class="glass-card rounded-3xl p-6 sm:p-8 text-center">' +
+            '<div class="mx-auto mb-4 w-12 h-12 rounded-2xl bg-olive/15 flex items-center justify-center text-2xl" aria-hidden="true">🧭</div>' +
+            '<h3 class="text-lg font-extrabold text-forest">Your plan is ready to build</h3>' +
+            '<p class="max-w-md mx-auto mt-2 text-sm leading-relaxed text-forest/70">Add a project for an outcome you want to finish, then add tasks you can check off as you make progress.</p>' +
+            '<button type="button" onclick="openSetupModal()" class="mt-5 px-4 py-2.5 rounded-xl bg-forest text-cream text-sm font-extrabold hover:bg-olive transition">Open planning setup</button>' +
+          '</div>';
+        return;
+      }
 
       container.innerHTML = scheduled.map(project => {
         const isComplete = project.tasks.length > 0 && project.tasks.every(t => t.done);
@@ -1270,7 +1224,7 @@
 
                 <!-- Add Custom Subtask Input -->
                 <form onsubmit="addCustomTask(event, '${project.id}')" class="flex items-center gap-2 pt-1">
-                  <input type="text" id="input-task-${project.id}" placeholder="Add a custom milestone..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/75 border border-forest/15 text-xs font-semibold text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest" />
+                  <input type="text" id="input-task-${project.id}" placeholder="Add a task..." class="flex-1 px-3.5 py-2 rounded-xl bg-white/75 border border-forest/15 text-xs font-semibold text-forest placeholder:text-forest/45 focus:outline-none focus:border-forest" />
                   <button type="submit" class="px-3.5 py-2 rounded-xl bg-olive text-cream text-xs font-bold hover:bg-forest transition">
                     + Add
                   </button>
@@ -1319,14 +1273,14 @@
       if (proj) {
         proj.tasks.push({
           id: `${projectId}-${Date.now()}`,
-          day: `Milestone ${proj.tasks.length + 1}`,
+          day: `Task ${proj.tasks.length + 1}`,
           text,
           done: false
         });
         input.value = '';
         saveState();
         renderAll();
-        showToast('Milestone Added', `Added to ${proj.title}`);
+        showToast('Task Added', `Added to ${proj.title}`);
       }
     }
 
@@ -1337,7 +1291,7 @@
       });
       saveState();
       renderAll();
-      showToast('Checkboxes Cleared', 'All milestones reset to pending.');
+      showToast('Tasks cleared', 'All task checkboxes are now unchecked.');
     }
 
     // -------------------------------------------------------------------------
@@ -1899,6 +1853,9 @@
       loadState();
       setTimerPreset('daily');
       renderAll();
+      if (new URLSearchParams(window.location.search).get('setup') === '1' || appState.projects.length === 0) {
+        openSetupModal();
+      }
 
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => renderLockScreenCanvas());
